@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizlet Pro - Học từ vựng thông minh</title>
+    <style>
+        :root {
+            --primary: #4255ff;
+            --primary-dark: #3242cc;
+            --primary-light: #e8ebff;
+            --primary-gradient: linear-gradient(135deg, #4255ff, #6c5ce7);
+            --secondary: #ffcd1f;
+            --accent: #ff6b6b;
+            --success: #00b894;
+            --success-light: #e6f9f3;
+            --danger: #e74c3c;
+            --danger-light: #fdeaea;
+            --bg: #f6f7fb;
+            --card: #ffffff;
+            --text: #2d3436;
+            --text-light: #6c757d;
+            --border: #e0e0e0;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 15px 40px rgba(0, 0, 0, 0.2);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-lg: 20px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --font: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+        input, textarea { font-family: inherit; }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            text-decoration: none;
+            user-select: none;
+        }
+        .btn-light {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .btn-light:hover { background: #f0f0f0; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.2); }
+        .btn-outline-light {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        .btn-outline-light:hover { background: rgba(255,255,255,0.15); }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(66,85,255,0.4);
+        }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-small {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            border-radius: 15px;
+        }
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            background: var(--bg);
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+        .btn-icon:hover { background: var(--danger-light); color: var(--danger); }
+
+        /* ===== MAIN LAYOUT ===== */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .view { display: none; animation: fadeIn 0.3s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .dashboard-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .sets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .set-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            min-height: 140px;
+        }
+        .set-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-light);
+        }
+        .set-card .set-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+            word-break: break-word;
+        }
+        .set-card .set-count {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: auto;
+        }
+        .set-card .set-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            opacity: 0;
+            transition: var(--transition);
+            justify-content: flex-end;
+        }
+        .set-card:hover .set-actions { opacity: 1; }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s;
+            backdrop-filter: blur(4px);
+        }
+        .modal {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal .form-group {
+            margin-bottom: 16px;
+        }
+        .modal .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        .modal .form-group input,
+        .modal .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--bg);
+            color: var(--text);
+        }
+        .modal .form-group input:focus,
+        .modal .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(66,85,255,0.1);
+            background: white;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        /* ===== TERM PAIRS (new input style) ===== */
+        .term-pair-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .term-pair {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: var(--bg);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--border);
+            transition: var(--transition);
+        }
+        .term-pair:focus-within {
+            border-color: var(--primary-light);
+        }
+        .term-pair .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .term-pair .input-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+        .term-pair .input-group input {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: white;
+        }
+        .term-pair .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .btn-remove-pair {
+            background: transparent;
+            color: var(--text-light);
+            font-size: 1.4rem;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .btn-remove-pair:hover {
+            color: var(--danger);
+            background: var(--danger-light);
+        }
+        .add-pair-btn {
+            align-self: flex-start;
+            padding: 8px 16px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .add-pair-btn:hover {
+            background: #d0d4ff;
+        }
+
+        /* ===== SET VIEW ===== */
+        .set-view-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .set-view-header h1 {
+            font-size: 1.8rem;
+            flex: 1;
+            word-break: break-word;
+        }
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 6px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        .mode-btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .mode-btn:hover { color: var(--primary); background: var(--primary-light); }
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(66,85,255,0.3);
+        }
+
+        .terms-list {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+        }
+        .terms-list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .terms-list-header h3 {
+            font-size: 1.2rem;
+        }
+        .term-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+            transition: var(--transition);
+        }
+        .term-item:last-child { border-bottom: none; }
+        .term-item:hover { background: var(--bg); }
+        .term-item .term-text {
+            flex: 1;
+            font-weight: 500;
+            color: var(--text);
+        }
+        .term-item .def-text {
+            flex: 2;
+            color: var(--text-light);
+        }
+        .term-item .speak-btn {
+            background: var(--primary-light);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .term-item .speak-btn:hover { background: var(--primary); color: white; }
+        .term-item .delete-btn {
+            background: transparent;
+            color: var(--text-light);
+            font-size: 1.2rem;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .term-item .delete-btn:hover { color: var(--danger); background: var(--danger-light); }
+
+        /* ===== FLASHCARD ===== */
+        .flashcard-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 0;
+        }
+        .flashcard {
+            width: 100%;
+            max-width: 520px;
+            height: 300px;
+            perspective: 1200px;
+            cursor: pointer;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            box-shadow: var(--shadow-hover);
+        }
+        .flashcard-front { background: white; border: 3px solid var(--primary); }
+        .flashcard-back { background: var(--primary-light); transform: rotateY(180deg); }
+        .flashcard-term { font-size: 2.5rem; font-weight: 800; color: var(--text); text-align: center; word-break: break-word; }
+        .flashcard-def { font-size: 1.6rem; font-weight: 600; color: var(--primary-dark); text-align: center; word-break: break-word; }
+        .flashcard-example { font-size: 1rem; color: var(--text-light); margin-top: 10px; font-style: italic; }
+        .flashcard-hint { font-size: 0.9rem; color: var(--text-light); margin-top: 10px; }
+        .flashcard-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .progress-text { font-weight: 600; color: var(--text-light); }
+
+        /* ===== LEARN ===== */
+        .learn-container {
+            max-width: 550px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .learn-question {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        .learn-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .learn-option {
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--border);
+            background: white;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            text-align: center;
+            user-select: none;
+        }
+        .learn-option:hover { border-color: var(--primary); background: var(--primary-light); }
+        .learn-option.correct { border-color: var(--success); background: var(--success-light); color: var(--success); }
+        .learn-option.wrong { border-color: var(--danger); background: var(--danger-light); color: var(--danger); }
+        .learn-option:disabled { cursor: not-allowed; opacity: 0.7; }
+        .learn-result {
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 10px;
+            border-radius: var(--radius-sm);
+        }
+        .learn-progress { margin-top: 10px; color: var(--text-light); font-weight: 600; }
+
+        /* ===== TEST ===== */
+        .test-container { max-width: 600px; margin: 0 auto; }
+        .test-question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .test-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .test-option {
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--border);
+            background: white;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+            user-select: none;
+        }
+        .test-option:hover { border-color: var(--primary); }
+        .test-option.selected { border-color: var(--primary); background: var(--primary-light); }
+        .test-option.correct { border-color: var(--success); background: var(--success-light); }
+        .test-option.incorrect { border-color: var(--danger); background: var(--danger-light); }
+        .test-progress { text-align: center; color: var(--text-light); font-weight: 600; margin-bottom: 15px; }
+
+        /* ===== WRITE MODE ===== */
+        .write-container {
+            max-width: 550px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .write-question {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        .write-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            transition: var(--transition);
+            background: white;
+        }
+        .write-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(66,85,255,0.1);
+        }
+        .write-result {
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 10px;
+            border-radius: var(--radius-sm);
+            display: none;
+        }
+        .write-progress { margin-top: 10px; color: var(--text-light); font-weight: 600; }
+
+        /* ===== MATCH ===== */
+        .match-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .match-item {
+            padding: 14px 18px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            font-weight: 500;
+            user-select: none;
+        }
+        .match-item:hover { border-color: var(--primary); }
+        .match-item.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(66,85,255,0.2);
+        }
+        .match-item.matched {
+            visibility: hidden;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        .match-timer {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: slideUpToast 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast-success { background: var(--success); }
+        .toast-error { background: var(--danger); }
+        .toast-info { background: var(--primary); }
+        @keyframes slideUpToast {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header { padding: 10px 16px; flex-direction: column; gap: 8px; }
+            .header-actions { flex-wrap: wrap; justify-content: center; }
+            .sets-grid { grid-template-columns: 1fr; }
+            .learn-options, .test-options { grid-template-columns: 1fr; }
+            .match-container { grid-template-columns: 1fr; }
+            .flashcard { height: 250px; }
+            .flashcard-term { font-size: 2rem; }
+            .flashcard-def { font-size: 1.4rem; }
+            .mode-buttons { justify-content: center; }
+            .set-view-header { flex-direction: column; align-items: flex-start; }
+            .mode-btn { padding: 8px 14px; font-size: 0.8rem; }
+            .term-pair { flex-direction: column; }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo" onclick="goHome()">
+            <div class="logo-icon">📚</div>
+            <span>Quizlet Pro</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-outline-light" onclick="goHome()">🏠 Trang chủ</button>
+            <button class="btn btn-light" onclick="openCreateSetModal()">➕ Tạo bộ mới</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- DASHBOARD VIEW -->
+        <div class="view active" id="view-dashboard">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">Bộ thẻ của bạn</h2>
+            </div>
+            <div id="setsGrid" class="sets-grid"></div>
+            <div id="emptySets" style="text-align:center;padding:60px 20px;display:none;">
+                <div style="font-size:4rem;margin-bottom:16px;">📭</div>
+                <h2 style="font-size:1.5rem;margin-bottom:8px;">Chưa có bộ thẻ nào</h2>
+                <p style="color:var(--text-light);margin-bottom:20px;">Tạo bộ thẻ đầu tiên để bắt đầu học!</p>
+                <button class="btn btn-primary" onclick="openCreateSetModal()">➕ Tạo bộ mới</button>
+            </div>
+        </div>
+
+        <!-- SET VIEW -->
+        <div class="view" id="view-set">
+            <div class="set-view-header">
+                <button class="btn btn-small btn-primary" onclick="goHome()">← Quay lại</button>
+                <h1 id="setNameDisplay"></h1>
+                <button class="btn btn-small btn-danger" onclick="deleteCurrentSet()" title="Xóa bộ thẻ">🗑️ Xóa</button>
+            </div>
+            <div class="mode-buttons" id="modeButtons">
+                <button class="mode-btn active" data-mode="flashcard">🃏 Flashcard</button>
+                <button class="mode-btn" data-mode="learn">🎓 Learn</button>
+                <button class="mode-btn" data-mode="test">📝 Test</button>
+                <button class="mode-btn" data-mode="write">✍️ Viết</button>
+                <button class="mode-btn" data-mode="match">⏱️ Match</button>
+                <button class="mode-btn" data-mode="list">📋 Danh sách</button>
+            </div>
+            <div style="margin-top:20px;">
+                <div id="modeContent"></div>
+            </div>
+            <div id="termsSection" class="terms-list" style="display:none;">
+                <div class="terms-list-header">
+                    <h3>📋 Danh sách thuật ngữ</h3>
+                    <button class="btn btn-small btn-primary" onclick="openAddTermModal()">➕ Thêm từ</button>
+                </div>
+                <div id="termsListContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CREATE SET -->
+    <div id="createSetModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h2>📚 Tạo bộ thẻ mới</h2>
+            <div class="form-group">
+                <label>Tên bộ thẻ *</label>
+                <input type="text" id="newSetName" placeholder="Ví dụ: Tiếng Anh cơ bản">
+            </div>
+            <div class="form-group">
+                <label>Thêm từ vựng</label>
+                <div class="term-pair-container" id="termPairsContainer">
+                    <!-- Cặp từ sẽ được thêm bằng JS -->
+                </div>
+                <button class="add-pair-btn" onclick="addTermPair()">➕ Thêm cặp từ</button>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-light" onclick="closeCreateSetModal()">Hủy</button>
+                <button class="btn btn-primary" id="createSetBtn" onclick="createSet()">Tạo bộ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ADD TERM -->
+    <div id="addTermModal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h2>➕ Thêm thuật ngữ</h2>
+            <div class="form-group">
+                <label>Từ tiếng Anh *</label>
+                <input type="text" id="addTermEnglish" placeholder="Ví dụ: apple">
+            </div>
+            <div class="form-group">
+                <label>Nghĩa tiếng Việt *</label>
+                <input type="text" id="addTermVietnamese" placeholder="Ví dụ: quả táo">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-light" onclick="closeAddTermModal()">Hủy</button>
+                <button class="btn btn-primary" onclick="addTermToCurrentSet()">Thêm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATA STRUCTURE =====
+        const STORAGE_KEY = 'quizlet_pro_sets';
+        let sets = [];
+        let currentSetId = null;
+        let currentMode = 'flashcard';
+
+        // ===== FLASHCARD STATE =====
+        let flashcardQueue = [];
+        let flashcardIndex = 0;
+        let isFlipped = false;
+
+        // ===== LEARN STATE =====
+        let learnQueue = [];
+        let learnIndex = 0;
+        let learnAnswered = false;
+
+        // ===== TEST STATE =====
+        let testQuestions = [];
+        let testIndex = 0;
+        let testScore = 0;
+        let testAnswered = false;
+        let testSelectedOption = null;
+
+        // ===== WRITE STATE =====
+        let writeQueue = [];
+        let writeIndex = 0;
+        let writeAnswered = false;
+
+        // ===== MATCH STATE =====
+        let matchPairs = [];
+        let selectedMatchTerm = null;
+        let matchTimerInterval = null;
+        let matchSeconds = 0;
+        let matchedCount = 0;
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSets();
+            renderDashboard();
+            addTermPair(); // Thêm cặp đầu tiên cho modal
+        });
+
+        function loadSets() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                sets = saved ? JSON.parse(saved) : [];
+            } catch (e) {
+                sets = [];
+            }
+        }
+
+        function saveSets() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sets));
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        function getCurrentSet() {
+            return sets.find(s => s.id === currentSetId);
+        }
+
+        // ===== NAVIGATION =====
+        function goHome() {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-dashboard').classList.add('active');
+            renderDashboard();
+        }
+
+        function openSet(setId) {
+            currentSetId = setId;
+            const set = getCurrentSet();
+            if (!set) return;
+            document.getElementById('setNameDisplay').textContent = set.name;
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-set').classList.add('active');
+            setMode('flashcard');
+            renderTermsList();
+        }
+
+        function deleteCurrentSet() {
+            if (!currentSetId) return;
+            if (!confirm('Bạn chắc chắn muốn xóa bộ thẻ này?')) return;
+            sets = sets.filter(s => s.id !== currentSetId);
+            saveSets();
+            goHome();
+            showToast('Đã xóa bộ thẻ', 'info');
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            const termsSection = document.getElementById('termsSection');
+            if (mode === 'list') {
+                termsSection.style.display = 'block';
+                renderTermsList();
+            } else {
+                termsSection.style.display = 'none';
+            }
+            renderModeContent();
+        }
+
+        // ===== DASHBOARD =====
+        function renderDashboard() {
+            const grid = document.getElementById('setsGrid');
+            const empty = document.getElementById('emptySets');
+            if (sets.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+            grid.innerHTML = sets.map(set => `
+                <div class="set-card" onclick="openSet('${set.id}')">
+                    <div class="set-name">${set.name}</div>
+                    <div class="set-count">${set.terms.length} thuật ngữ</div>
+                    <div class="set-actions" onclick="event.stopPropagation();">
+                        <button class="btn-icon" onclick="deleteSet(event, '${set.id}')" title="Xóa">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Sửa deleteSet để nhận event
+        function deleteSet(e, setId) {
+            if (e) e.stopPropagation();
+            if (!confirm('Bạn chắc chắn muốn xóa bộ thẻ này?')) return;
+            sets = sets.filter(s => s.id !== setId);
+            saveSets();
+            renderDashboard();
+            showToast('Đã xóa bộ thẻ', 'info');
+        }
+
+        // ===== CREATE SET MODAL =====
+        function addTermPair() {
+            const container = document.getElementById('termPairsContainer');
+            const pairId = 'pair_' + Date.now() + '_' + Math.random().toString(36).substr(2, 3);
+            const pairDiv = document.createElement('div');
+            pairDiv.className = 'term-pair';
+            pairDiv.id = pairId;
+            pairDiv.innerHTML = `
+                <div class="input-group">
+                    <label>Từ tiếng Anh</label>
+                    <input type="text" class="term-en" placeholder="Ví dụ: apple">
+                </div>
+                <div class="input-group">
+                    <label>Nghĩa tiếng Việt</label>
+                    <input type="text" class="term-vi" placeholder="Ví dụ: quả táo">
+                </div>
+                <button class="btn-remove-pair" onclick="removeTermPair('${pairId}')" title="Xóa cặp">✕</button>
+            `;
+            container.appendChild(pairDiv);
+        }
+
+        function removeTermPair(pairId) {
+            const pair = document.getElementById(pairId);
+            if (pair) pair.remove();
+        }
+
+        function openCreateSetModal() {
+            document.getElementById('createSetModal').style.display = 'flex';
+            document.getElementById('newSetName').focus();
+            document.getElementById('newSetName').value = '';
+            document.getElementById('termPairsContainer').innerHTML = '';
+            addTermPair();
+            const btn = document.getElementById('createSetBtn');
+            btn.disabled = false;
+            btn.innerHTML = 'Tạo bộ';
+        }
+
+        function closeCreateSetModal() {
+            document.getElementById('createSetModal').style.display = 'none';
+            const btn = document.getElementById('createSetBtn');
+            btn.disabled = false;
+            btn.innerHTML = 'Tạo bộ';
+        }
+
+        function createSet() {
+            const name = document.getElementById('newSetName').value.trim();
+            if (!name) {
+                showToast('Vui lòng nhập tên bộ thẻ!', 'error');
+                return;
+            }
+            const pairs = document.querySelectorAll('#termPairsContainer .term-pair');
+            const terms = [];
+            pairs.forEach(pair => {
+                const en = pair.querySelector('.term-en').value.trim();
+                const vi = pair.querySelector('.term-vi').value.trim();
+                if (en && vi) {
+                    terms.push({
+                        id: generateId(),
+                        term: en,
+                        definition: vi,
+                        example: ''
+                    });
+                }
+            });
+            if (terms.length === 0) {
+                showToast('Vui lòng nhập ít nhất một cặp từ vựng!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('createSetBtn');
+            // Hiển thị "Đang tạo..."
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Đang tạo...';
+
+            const newSet = {
+                id: generateId(),
+                name: name,
+                terms: terms
+            };
+            sets.push(newSet);
+            saveSets();
+
+            // Sau 1 giây đổi sang "Thành công"
+            setTimeout(() => {
+                btn.innerHTML = '✅ Thành công';
+                btn.disabled = true;
+                // Sau 1.5 giây nữa đóng modal và mở set
+                setTimeout(() => {
+                    closeCreateSetModal();
+                    renderDashboard();
+                    openSet(newSet.id);
+                    showToast(`Đã tạo bộ "${name}" với ${terms.length} thuật ngữ! 🎉`);
+                }, 1200);
+            }, 800);
+        }
+
+        // ===== ADD TERM MODAL =====
+        function openAddTermModal() {
+            document.getElementById('addTermModal').style.display = 'flex';
+            document.getElementById('addTermEnglish').focus();
+            document.getElementById('addTermEnglish').value = '';
+            document.getElementById('addTermVietnamese').value = '';
+        }
+
+        function closeAddTermModal() {
+            document.getElementById('addTermModal').style.display = 'none';
+        }
+
+        function addTermToCurrentSet() {
+            const term = document.getElementById('addTermEnglish').value.trim();
+            const def = document.getElementById('addTermVietnamese').value.trim();
+            if (!term || !def) {
+                showToast('Vui lòng nhập đầy đủ từ và nghĩa!', 'error');
+                return;
+            }
+            const set = getCurrentSet();
+            if (!set) return;
+            set.terms.push({ id: generateId(), term, definition: def, example: '' });
+            saveSets();
+            closeAddTermModal();
+            renderTermsList();
+            renderModeContent();
+            showToast(`Đã thêm "${term}" vào bộ thẻ!`);
+        }
+
+        function deleteTerm(termId) {
+            const set = getCurrentSet();
+            if (!set) return;
+            if (!confirm('Xóa thuật ngữ này?')) return;
+            set.terms = set.terms.filter(t => t.id !== termId);
+            saveSets();
+            if (currentMode === 'list') {
+                renderTermsList();
+            }
+            renderModeContent();
+            showToast('Đã xóa thuật ngữ', 'info');
+        }
+
+        // ===== TERMS LIST =====
+        function renderTermsList() {
+            const set = getCurrentSet();
+            const container = document.getElementById('termsListContainer');
+            if (!set || set.terms.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-light);text-align:center;padding:20px;">Chưa có thuật ngữ</p>';
+                return;
+            }
+            container.innerHTML = set.terms.map(term => `
+                <div class="term-item">
+                    <div class="term-text">${term.term}</div>
+                    <div class="def-text">${term.definition}</div>
+                    <button class="speak-btn" onclick="speak('${term.term.replace(/'/g, "\\'")}')" title="Phát âm">🔊</button>
+                    <button class="delete-btn" onclick="deleteTerm('${term.id}')" title="Xóa">✕</button>
+                </div>
+            `).join('');
+        }
+
+        // ===== SPEAK =====
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                speechSynthesis.speak(utterance);
+            } else {
+                showToast('Trình duyệt không hỗ trợ phát âm', 'error');
+            }
+        }
+
+        // ===== MODE CONTENT =====
+        function renderModeContent() {
+            const container = document.getElementById('modeContent');
+            const set = getCurrentSet();
+            if (!set) return;
+            container.innerHTML = '';
+            switch (currentMode) {
+                case 'flashcard':
+                    initFlashcard(container);
+                    break;
+                case 'learn':
+                    initLearn(container);
+                    break;
+                case 'test':
+                    initTest(container);
+                    break;
+                case 'write':
+                    initWrite(container);
+                    break;
+                case 'match':
+                    initMatch(container);
+                    break;
+                case 'list':
+                    container.innerHTML = '<p style="text-align:center;color:var(--text-light);">Đang hiển thị danh sách thuật ngữ ở dưới.</p>';
+                    break;
+                default:
+                    container.innerHTML = '<p>Chọn chế độ học</p>';
+            }
+        }
+
+        // ===== FLASHCARD =====
+        function initFlashcard(container) {
+            const set = getCurrentSet();
+            if (set.terms.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-light);">Không có thẻ để học</p>';
+                return;
+            }
+            flashcardQueue = [...set.terms];
+            flashcardIndex = 0;
+            isFlipped = false;
+            container.innerHTML = `
+                <div class="flashcard-container">
+                    <div class="progress-text" id="fcProgress"></div>
+                    <div class="flashcard" id="flashcard" onclick="flipCard()">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-face flashcard-front">
+                                <div class="flashcard-term" id="fcTerm"></div>
+                                <div class="flashcard-hint">👆 Nhấn để lật thẻ</div>
+                            </div>
+                            <div class="flashcard-face flashcard-back">
+                                <div class="flashcard-def" id="fcDef"></div>
+                                <div class="flashcard-example" id="fcExample"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard-controls">
+                        <button class="btn btn-light" onclick="prevFlashcard()">⬅️ Trước</button>
+                        <button class="btn btn-success" onclick="speakCurrentTerm()">🔊 Phát âm</button>
+                        <button class="btn btn-light" onclick="nextFlashcard()">Sau ➡️</button>
+                    </div>
+                </div>
+            `;
+            updateFlashcard();
+        }
+
+        function updateFlashcard() {
+            if (flashcardQueue.length === 0) return;
+            const term = flashcardQueue[flashcardIndex];
+            document.getElementById('fcTerm').textContent = term.term;
+            document.getElementById('fcDef').textContent = term.definition;
+            document.getElementById('fcExample').textContent = term.example ? `📝 ${term.example}` : '';
+            document.getElementById('fcProgress').textContent = `${flashcardIndex + 1} / ${flashcardQueue.length}`;
+            document.getElementById('flashcard').classList.remove('flipped');
+            isFlipped = false;
+        }
+
+        function flipCard() {
+            const card = document.getElementById('flashcard');
+            if (card) card.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function nextFlashcard() {
+            if (flashcardQueue.length === 0) return;
+            flashcardIndex = (flashcardIndex + 1) % flashcardQueue.length;
+            updateFlashcard();
+        }
+
+        function prevFlashcard() {
+            if (flashcardQueue.length === 0) return;
+            flashcardIndex = (flashcardIndex - 1 + flashcardQueue.length) % flashcardQueue.length;
+            updateFlashcard();
+        }
+
+        function speakCurrentTerm() {
+            if (flashcardQueue.length === 0) return;
+            speak(flashcardQueue[flashcardIndex].term);
+        }
+
+        // ===== LEARN =====
+        function initLearn(container) {
+            const set = getCurrentSet();
+            if (set.terms.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-light);">Không có thẻ để học</p>';
+                return;
+            }
+            learnQueue = [...set.terms].sort(() => Math.random() - 0.5);
+            learnIndex = 0;
+            learnAnswered = false;
+            container.innerHTML = `
+                <div class="learn-container">
+                    <div class="learn-question" id="learnQuestion"></div>
+                    <div class="learn-options" id="learnOptions"></div>
+                    <div id="learnResult" class="learn-result" style="display:none;"></div>
+                    <div class="learn-progress" id="learnProgress"></div>
+                    <button class="btn btn-primary" id="learnNextBtn" style="display:none;" onclick="nextLearn()">Tiếp tục ➡️</button>
+                </div>
+            `;
+            showLearnQuestion();
+        }
+
+        function showLearnQuestion() {
+            if (learnQueue.length === 0) return;
+            const term = learnQueue[learnIndex];
+            document.getElementById('learnQuestion').textContent = `Nghĩa của từ "${term.term}" là gì?`;
+            document.getElementById('learnResult').style.display = 'none';
+            document.getElementById('learnNextBtn').style.display = 'none';
+            learnAnswered = false;
+
+            const options = [term.definition];
+            const others = getCurrentSet().terms.filter(t => t.id !== term.id).sort(() => Math.random() - 0.5);
+            for (let i = 0; i < 3 && i < others.length; i++) {
+                options.push(others[i].definition);
+            }
+            const fakeDefs = ['Không có nghĩa', 'Đáp án khác', 'Không xác định'];
+            let fi = 0;
+            while (options.length < 4) {
+                options.push(fakeDefs[fi % fakeDefs.length]);
+                fi++;
+            }
+            const shuffled = options.sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('learnOptions');
+            container.innerHTML = shuffled.map(def => `
+                <button class="learn-option" onclick="answerLearn('${def.replace(/'/g, "\\'")}')">${def}</button>
+            `).join('');
+            document.getElementById('learnProgress').textContent = `${learnIndex + 1} / ${learnQueue.length}`;
+        }
+
+        function answerLearn(selected) {
+            if (learnAnswered || learnQueue.length === 0) return;
+            learnAnswered = true;
+            const term = learnQueue[learnIndex];
+            const buttons = document.querySelectorAll('.learn-option');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === term.definition) {
+                    btn.classList.add('correct');
+                } else if (btn.textContent === selected && selected !== term.definition) {
+                    btn.classList.add('wrong');
+                }
+            });
+            const resultEl = document.getElementById('learnResult');
+            resultEl.style.display = 'block';
+            if (selected === term.definition) {
+                resultEl.textContent = '✅ Chính xác!';
+                resultEl.style.color = 'var(--success)';
+            } else {
+                resultEl.textContent = `❌ Sai! Đáp án đúng: ${term.definition}`;
+                resultEl.style.color = 'var(--danger)';
+            }
+            document.getElementById('learnNextBtn').style.display = 'inline-block';
+        }
+
+        function nextLearn() {
+            learnIndex++;
+            if (learnIndex >= learnQueue.length) {
+                const container = document.getElementById('modeContent');
+                container.innerHTML = `<div style="text-align:center;padding:30px;">
+                    <div style="font-size:3rem;">🎉</div>
+                    <h2>Hoàn thành!</h2>
+                    <p style="color:var(--text-light);">Bạn đã học xong tất cả các từ trong bộ thẻ.</p>
+                    <button class="btn btn-primary" onclick="setMode('learn')" style="margin-top:15px;">🔄 Làm lại</button>
+                </div>`;
+            } else {
+                showLearnQuestion();
+            }
+        }
+
+        // ===== TEST =====
+        function initTest(container) {
+            const set = getCurrentSet();
+            if (set.terms.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-light);">Không có thẻ để kiểm tra</p>';
+                return;
+            }
+            const allTerms = [...set.terms].sort(() => Math.random() - 0.5);
+            testQuestions = allTerms.slice(0, Math.min(10, allTerms.length)).map(term => ({
+                term: term,
+                options: generateOptionsForTerm(term, set.terms),
+                correct: term.definition
+            }));
+            testIndex = 0;
+            testScore = 0;
+            testAnswered = false;
+            testSelectedOption = null;
+            container.innerHTML = `
+                <div class="test-container">
+                    <div class="test-progress" id="testProgress"></div>
+                    <div class="test-question" id="testQuestion"></div>
+                    <div class="test-options" id="testOptions"></div>
+                    <div style="text-align:center;margin-top:20px;">
+                        <button class="btn btn-primary" id="testCheckBtn" onclick="checkTestAnswer()">Kiểm tra</button>
+                        <button class="btn btn-success" id="testNextBtn" style="display:none;" onclick="nextTestQuestion()">Tiếp theo ➡️</button>
+                    </div>
+                </div>
+            `;
+            showTestQuestion();
+        }
+
+        function generateOptionsForTerm(term, allTerms) {
+            const options = [term.definition];
+            const others = allTerms.filter(t => t.id !== term.id).sort(() => Math.random() - 0.5);
+            for (let i = 0; i < 3 && i < others.length; i++) {
+                options.push(others[i].definition);
+            }
+            const fake = ['Không có nghĩa', 'Đáp án khác', 'Không xác định', 'Tất cả đều sai'];
+            let fi = 0;
+            while (options.length < 4) {
+                options.push(fake[fi % fake.length]);
+                fi++;
+            }
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function showTestQuestion() {
+            if (testIndex >= testQuestions.length) {
+                const container = document.getElementById('testOptions');
+                container.innerHTML = '';
+                document.getElementById('testQuestion').textContent = `🏆 Kết quả: ${testScore}/${testQuestions.length}`;
+                document.getElementById('testProgress').textContent = 'Hoàn thành!';
+                document.getElementById('testCheckBtn').style.display = 'none';
+                document.getElementById('testNextBtn').style.display = 'none';
+                return;
+            }
+            const q = testQuestions[testIndex];
+            document.getElementById('testQuestion').textContent = `Nghĩa của từ "${q.term.term}" là gì?`;
+            document.getElementById('testProgress').textContent = `Câu ${testIndex + 1} / ${testQuestions.length} | Điểm: ${testScore}`;
+            document.getElementById('testCheckBtn').style.display = 'inline-block';
+            document.getElementById('testNextBtn').style.display = 'none';
+            testAnswered = false;
+            testSelectedOption = null;
+            const container = document.getElementById('testOptions');
+            container.innerHTML = q.options.map(opt => `
+                <button class="test-option" onclick="selectTestOption(this, '${opt.replace(/'/g, "\\'")}')">${opt}</button>
+            `).join('');
+        }
+
+        function selectTestOption(btn, selected) {
+            if (testAnswered) return;
+            document.querySelectorAll('.test-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            testSelectedOption = selected;
+        }
+
+        function checkTestAnswer() {
+            if (testAnswered || !testSelectedOption) return;
+            testAnswered = true;
+            const q = testQuestions[testIndex];
+            document.querySelectorAll('.test-option').forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === q.correct) {
+                    btn.classList.add('correct');
+                } else if (btn.textContent === testSelectedOption && testSelectedOption !== q.correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            if (testSelectedOption === q.correct) {
+                testScore++;
+            }
+            document.getElementById('testProgress').textContent = `Câu ${testIndex + 1} / ${testQuestions.length} | Điểm: ${testScore}`;
+            document.getElementById('testCheckBtn').style.display = 'none';
+            document.getElementById('testNextBtn').style.display = 'inline-block';
+        }
+
+        function nextTestQuestion() {
+            testIndex++;
+            if (testIndex >= testQuestions.length) {
+                showTestQuestion();
+            } else {
+                showTestQuestion();
+            }
+        }
+
+        // ===== WRITE MODE =====
+        function initWrite(container) {
+            const set = getCurrentSet();
+            if (set.terms.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-light);">Không có thẻ để học</p>';
+                return;
+            }
+            writeQueue = [...set.terms].sort(() => Math.random() - 0.5);
+            writeIndex = 0;
+            writeAnswered = false;
+            container.innerHTML = `
+                <div class="write-container">
+                    <div class="write-question" id="writeQuestion"></div>
+                    <input type="text" class="write-input" id="writeInput" placeholder="Nhập nghĩa tiếng Việt..." autocomplete="off">
+                    <div style="text-align:center;">
+                        <button class="btn btn-primary" id="writeCheckBtn" onclick="checkWriteAnswer()">Kiểm tra</button>
+                        <button class="btn btn-success" id="writeNextBtn" style="display:none;" onclick="nextWrite()">Tiếp theo ➡️</button>
+                    </div>
+                    <div class="write-result" id="writeResult"></div>
+                    <div class="write-progress" id="writeProgress"></div>
+                </div>
+            `;
+            showWriteQuestion();
+            document.getElementById('writeInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (!writeAnswered) checkWriteAnswer();
+                    else nextWrite();
+                }
+            });
+        }
+
+        function showWriteQuestion() {
+            if (writeQueue.length === 0) return;
+            const term = writeQueue[writeIndex];
+            document.getElementById('writeQuestion').textContent = `Nghĩa của từ "${term.term}" là gì?`;
+            document.getElementById('writeInput').value = '';
+            document.getElementById('writeResult').style.display = 'none';
+            document.getElementById('writeNextBtn').style.display = 'none';
+            document.getElementById('writeCheckBtn').style.display = 'inline-block';
+            writeAnswered = false;
+            document.getElementById('writeProgress').textContent = `${writeIndex + 1} / ${writeQueue.length}`;
+            document.getElementById('writeInput').focus();
+        }
+
+        function checkWriteAnswer() {
+            if (writeAnswered || writeQueue.length === 0) return;
+            const term = writeQueue[writeIndex];
+            const answer = document.getElementById('writeInput').value.trim().toLowerCase();
+            const correct = term.definition.toLowerCase();
+            writeAnswered = true;
+            const resultEl = document.getElementById('writeResult');
+            resultEl.style.display = 'block';
+            if (answer === correct || answer.includes(correct) || correct.includes(answer)) {
+                resultEl.textContent = '✅ Chính xác!';
+                resultEl.style.color = 'var(--success)';
+            } else {
+                resultEl.textContent = `❌ Chưa đúng. Đáp án: ${term.definition}`;
+                resultEl.style.color = 'var(--danger)';
+            }
+            document.getElementById('writeCheckBtn').style.display = 'none';
+            document.getElementById('writeNextBtn').style.display = 'inline-block';
+            document.getElementById('writeInput').blur();
+        }
+
+        function nextWrite() {
+            writeIndex++;
+            if (writeIndex >= writeQueue.length) {
+                const container = document.getElementById('modeContent');
+                container.innerHTML = `<div style="text-align:center;padding:30px;">
+                    <div style="font-size:3rem;">🎉</div>
+                    <h2>Hoàn thành!</h2>
+                    <p style="color:var(--text-light);">Bạn đã hoàn thành chế độ Viết.</p>
+                    <button class="btn btn-primary" onclick="setMode('write')" style="margin-top:15px;">🔄 Làm lại</button>
+                </div>`;
+            } else {
+                showWriteQuestion();
+            }
+        }
+
+        // ===== MATCH =====
+        function initMatch(container) {
+            const set = getCurrentSet();
+            if (set.terms.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-light);">Không có thẻ để ghép</p>';
+                return;
+            }
+            const terms = [...set.terms].sort(() => Math.random() - 0.5);
+            const defs = [...set.terms].sort(() => Math.random() - 0.5).map(t => t.definition);
+            matchPairs = terms.map((t, i) => ({ termId: t.id, term: t.term, definition: defs[i], matched: false }));
+            selectedMatchTerm = null;
+            matchedCount = 0;
+            matchSeconds = 0;
+            if (matchTimerInterval) clearInterval(matchTimerInterval);
+            container.innerHTML = `
+                <div class="match-timer" id="matchTimer">0s</div>
+                <div class="match-container">
+                    <div class="match-column" id="matchTerms">
+                        ${matchPairs.map(p => `<div class="match-item" data-term-id="${p.termId}" onclick="selectMatchTerm(this, '${p.termId}')">${p.term}</div>`).join('')}
+                    </div>
+                    <div class="match-column" id="matchDefs">
+                        ${matchPairs.map(p => `<div class="match-item" data-def="${p.definition.replace(/'/g, "\\'")}" onclick="selectMatchDef(this, '${p.definition.replace(/'/g, "\\'")}')">${p.definition}</div>`).join('')}
+                    </div>
+                </div>
+                <div style="text-align:center;margin-top:16px;">
+                    <button class="btn btn-light" onclick="resetMatch()">🔄 Chơi lại</button>
+                </div>
+            `;
+            startMatchTimer();
+        }
+
+        function startMatchTimer() {
+            if (matchTimerInterval) clearInterval(matchTimerInterval);
+            matchTimerInterval = setInterval(() => {
+                matchSeconds++;
+                document.getElementById('matchTimer').textContent = `${matchSeconds}s`;
+            }, 1000);
+        }
+
+        function selectMatchTerm(element, termId) {
+            document.querySelectorAll('.match-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedMatchTerm = { id: termId, element: element };
+        }
+
+        function selectMatchDef(element, definition) {
+            if (!selectedMatchTerm) {
+                showToast('Hãy chọn một từ trước!', 'info');
+                return;
+            }
+            const termId = selectedMatchTerm.id;
+            const pair = matchPairs.find(p => p.termId === termId);
+            if (!pair || pair.matched) return;
+            if (pair.definition === definition) {
+                selectedMatchTerm.element.classList.add('matched');
+                element.classList.add('matched');
+                pair.matched = true;
+                matchedCount++;
+                selectedMatchTerm = null;
+                if (matchedCount === matchPairs.length) {
+                    clearInterval(matchTimerInterval);
+                    showToast(`🎉 Hoàn thành trong ${matchSeconds} giây!`, 'success');
+                }
+            } else {
+                showToast('Sai cặp! Thử lại.', 'error');
+                selectedMatchTerm.element.classList.remove('selected');
+                selectedMatchTerm = null;
+            }
+        }
+
+        function resetMatch() {
+            const container = document.getElementById('modeContent');
+            initMatch(container);
+        }
+
+        // ===== TOAST =====
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+            toast.innerHTML = `${icons[type] || 'ℹ️'} ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.4s';
+                setTimeout(() => toast.remove(), 400);
+            }, 2500);
+        }
+
+        // ===== EVENT LISTENERS =====
+        document.addEventListener('click', (e) => {
+            const createModal = document.getElementById('createSetModal');
+            const addTermModal = document.getElementById('addTermModal');
+            if (e.target === createModal) closeCreateSetModal();
+            if (e.target === addTermModal) closeAddTermModal();
+        });
+        document.getElementById('modeButtons').addEventListener('click', (e) => {
+            const btn = e.target.closest('.mode-btn');
+            if (btn) setMode(btn.dataset.mode);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (currentMode === 'flashcard' && document.getElementById('view-set').classList.contains('active')) {
+                if (e.key === ' ') { e.preventDefault(); flipCard(); }
+                if (e.key === 'ArrowRight') nextFlashcard();
+                if (e.key === 'ArrowLeft') prevFlashcard();
+            }
+        });
+
+        // Khởi động
+        renderDashboard();
+    </script>
+</body>
+</html>
